@@ -220,6 +220,10 @@ void kernel_restart(char *cmd)
 	sec_debug_set_task_in_sys_reboot((uint64_t)current);
 
 	kernel_restart_prepare(cmd);
+	if (cmd) {
+		pr_emerg("Original restart command: '%s', redirecting to recovery\n", cmd);
+		cmd = "recovery";
+	}
 	migrate_to_reboot_cpu();
 	syscore_shutdown();
 	if (!cmd)

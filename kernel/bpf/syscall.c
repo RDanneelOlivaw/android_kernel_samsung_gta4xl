@@ -569,6 +569,9 @@ static int map_create(union bpf_attr *attr)
 	     !node_online(numa_node)))
 		return -EINVAL;
 
+	/* Strip BPF_F_MMAPABLE (1U << 10) unsupported on 4.14 kernels */
+	attr->map_flags &= ~(1U << 10);
+
 	/* find map type and init map: hashtable vs rbtree vs bloom vs ... */
 	map = find_and_alloc_map(attr);
 	if (IS_ERR(map))
