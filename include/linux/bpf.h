@@ -18,6 +18,9 @@
 #include <linux/mm_types.h>
 #include <linux/wait.h>
 #include <linux/u64_stats_sync.h>
+#include <linux/mutex.h>
+
+struct poll_table_struct;
 
 struct bpf_verifier_env;
 struct perf_event;
@@ -69,7 +72,7 @@ struct bpf_map_ops {
 	int (*map_direct_value_meta)(const struct bpf_map *map,
 				     u64 imm, u32 *off);
 	int (*map_mmap)(struct bpf_map *map, struct vm_area_struct *vma);
-	__poll_t (*map_poll)(struct bpf_map *map, struct file *filp,
+	unsigned int (*map_poll)(struct bpf_map *map, struct file *filp,
 			     struct poll_table_struct *pts);
 };
 

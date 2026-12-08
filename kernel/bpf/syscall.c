@@ -521,14 +521,14 @@ out:
 	return err;
 }
 
-static __poll_t bpf_map_poll(struct file *filp, struct poll_table_struct *pts)
+static unsigned int bpf_map_poll(struct file *filp, struct poll_table_struct *pts)
 {
 	struct bpf_map *map = filp->private_data;
 
 	if (map->ops->map_poll)
 		return map->ops->map_poll(map, filp, pts);
 
-	return EPOLLERR;
+	return POLLERR;
 }
 
 const struct file_operations bpf_map_fops = {
@@ -796,10 +796,8 @@ struct bpf_map *bpf_map_get_with_uref(u32 ufd)
 /* map_idr_lock should have been held */
 static struct bpf_map *__bpf_map_inc_not_zero(struct bpf_map *map, bool uref)
 {
-	int refold;
 
-	refold = atomic64_fetch_add_unless(&map->refcnt, 1, 0);
-	if (!refold)
+	if (!atomic64_add_unless(&map->refcnt, 1, 0))
 		return ERR_PTR(-ENOENT);
 	if (uref)
 		atomic64_inc(&map->usercnt);
