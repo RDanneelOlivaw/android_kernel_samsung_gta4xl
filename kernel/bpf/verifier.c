@@ -1882,6 +1882,8 @@ static bool is_spillable_regtype(enum bpf_reg_type type)
 	case PTR_TO_SOCK_COMMON_OR_NULL:
 	case PTR_TO_TCP_SOCK:
 	case PTR_TO_TCP_SOCK_OR_NULL:
+	case PTR_TO_MEM:
+	case PTR_TO_MEM_OR_NULL:
 	case PTR_TO_XDP_SOCK:
 		return true;
 	default:
@@ -3432,7 +3434,10 @@ static int check_func_arg(struct bpf_verifier_env *env, u32 regno,
 	} else if (arg_type == ARG_PTR_TO_SOCK_COMMON) {
 		expected_type = PTR_TO_SOCK_COMMON;
 		/* Any sk pointer can be ARG_PTR_TO_SOCK_COMMON */
-		if (!type_is_sk_pointer(type))
+		if (!type_is_sk_pointer(type) &&
+		    !(type == PTR_TO_CTX &&
+		      (env->prog->type == BPF_PROG_TYPE_CGROUP_SOCK ||
+		       env->prog->type == BPF_PROG_TYPE_SOCK_OPS)))
 			goto err_type;
 		if (reg->ref_obj_id) {
 			if (meta->ref_obj_id) {
